@@ -1,29 +1,62 @@
 {
-    "title": "Panel de descargas",
-    "description": "Estadísticas de descargas de LostieLauncher y de los juegos de EricLostie.",
+    "title": "Panel de estadísticas",
+    "description": "Estadísticas de descargas y de usuarios de LostieLauncher y de los juegos de EricLostie.",
     "noindex": true,
     "dashboard": {
-        "heading": "Panel de descargas",
-        "subtitle": "Estadísticas de descargas de los juegos y del launcher",
+        "heading": "Panel de estadísticas",
+        "subtitle": "Descargas de los juegos y del launcher, y usuarios únicos por mes",
         "updatedPrefix": "Actualizado el",
         "backHome": "Volver al inicio",
         "kpis": {
             "gamesTotal": "Descargas de juegos",
-            "gamesCount": "Juegos publicados",
-            "launcherTotal": "Usuarios del launcher"
+            "uniqueUsers": "Usuarios únicos (último mes)",
+            "launcherTotal": "Descargas del launcher"
         },
         "games": {
             "heading": "Juegos",
             "versionsLabel": "Descargas por versión",
             "osLabel": "Descargas por plataforma",
             "countriesLabel": "Top países",
+            "launcherClientsLabel": "Desde el launcher",
+            "browsersLabel": "Desde el navegador",
             "downloadsLabel": "descargas",
             "othersLabel": "Otras"
         },
         "launcher": {
             "heading": "Launcher",
-            "totalLabel": "Usuarios totales",
-            "countriesLabel": "Top países"
+            "subtitle": "Descargas de los instaladores de Windows y del APK de Android. La plataforma es la del archivo descargado, no la del dispositivo.",
+            "totalLabel": "Descargas totales",
+            "combinedHint": "Windows + Android",
+            "shareLabel": "del total",
+            "filterLabel": "Plataforma",
+            "allLabel": "Todas",
+            "versionsLabel": "Descargas por versión",
+            "countriesLabel": "Top países",
+            "platforms": {
+                "Desktop": {
+                    "label": "Windows",
+                    "hint": "Setup, Portable y actualizaciones",
+                    "empty": "Todavía no hay descargas de los instaladores de Windows."
+                },
+                "Android": {
+                    "label": "Android",
+                    "hint": "APK",
+                    "empty": "Todavía no hay descargas del APK. Se cuentan desde la llegada del launcher a Android, sin histórico anterior."
+                }
+            }
+        },
+        "downloadsNote": "Cada descarga es una petición de archivo servida con éxito, incluidas las parciales o reanudadas; no equivale a usuarios ni a instalaciones únicas. Los datos se actualizan cada 20 minutos.",
+        "uniqueUsers": {
+            "heading": "Usuarios únicos",
+            "subtitle": "Usuarios distintos que han utilizado el launcher cada mes",
+            "latestLabel": "Último mes",
+            "averageLabel": "Media mensual",
+            "peakLabel": "Mejor mes",
+            "chartLabel": "Usuarios únicos por mes",
+            "usersLabel": "usuarios únicos",
+            "filterLabel": "Plataforma",
+            "allLabel": "Todas",
+            "platformsNote": "Usuarios aproximados por IP. Una IP que usa las dos plataformas cuenta en cada una, pero solo una vez en el total, así que el total no es su suma."
         },
         "error": {
             "heading": "No se pudieron cargar las estadísticas",

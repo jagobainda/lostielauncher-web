@@ -1,4 +1,6 @@
 ---
+import { Font } from "astro:assets";
+
 interface Props {
     title: string;
     description: string;
@@ -35,11 +37,15 @@ const ogImageURL = new URL(ogImage, Astro.site);
         <link rel="icon" href="/imgs/favicon/favicon.ico" sizes="any" />
         <link rel="icon" href="/imgs/favicon/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/imgs/favicon/favicon.png" />
+        <Font cssVariable="--font-silkscreen" preload />
+        <Font cssVariable="--font-pixelify" preload />
         <title>{title}</title>
         <meta name="description" content={description} />
 
         {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
-        {alternates.map(alt => <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.href, Astro.site)} />)}
+        {alternates.map(alt => (
+            <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.href, Astro.site)} />
+        ))}
 
         <meta property="og:type" content={ogType} />
         <meta property="og:title" content={title} />
@@ -53,12 +59,14 @@ const ogImageURL = new URL(ogImage, Astro.site);
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={ogImageURL} />
 
-        {jsonLdItems.map(item => <script type="application/ld+json" is:inline set:html={JSON.stringify(item)} />)}
+        {jsonLdItems.map(item => (
+            <script type="application/ld+json" is:inline set:html={JSON.stringify(item)}></script>
+        ))}
 
         <slot name="head" />
     </head>
 
-    <body class="bg-(--bg-primary) text-(--text-color) transition-colors duration-300">
+    <body class="bg-(--bg-primary) text-(--text-color)">
         <slot />
     </body>
 </html>

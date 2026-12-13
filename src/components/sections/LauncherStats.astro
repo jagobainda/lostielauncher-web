@@ -1,39 +1,161 @@
 ---
 import { Icon } from "astro-icon/components";
-import type { DownloadTarget } from "../../lib/stats";
+import type { DownloadBreakdown, LauncherDownloads, VersionStat } from "../../lib/downloads";
+import { LAUNCHER_PLATFORMS, shareOf, versionStats } from "../../lib/downloads";
 import { formatNumber } from "../../lib/stats";
 import type { DashboardData } from "../../lib/types";
 import BarList from "../ui/BarList.astro";
+import TabPanel from "../ui/TabPanel.astro";
+import Tabs from "../ui/Tabs.astro";
 
 interface Props {
-    stats: DownloadTarget;
+    stats: LauncherDownloads;
     copy: DashboardData["launcher"];
 }
 
 const { stats, copy } = Astro.props;
+
+const PLATFORM_ICONS = { Desktop: "pixelarticons:monitor", Android: "pixelarticons:smartphone" } as const;
+
+const platforms = LAUNCHER_PLATFORMS.flatMap(key => {
+    const breakdown = stats.byPlatform?.[key];
+    return breakdown ? [{ key, stats: breakdown, copy: copy.platforms[key], icon: PLATFORM_ICONS[key] }] : [];
+});
+
+interface View {
+    key: string;
+    label: string;
+    stats: DownloadBreakdown;
+    versions: VersionStat[];
+    empty: string | null;
+}
+
+// Version names differ per platform (setup vs APK), so the combined view lists countries only
+const views: View[] = [
+    { key: "all", label: copy.allLabel, stats, versions: [], empty: null },
+    ...platforms.map(p => ({
+        key: p.key.toLowerCase(),
+        label: p.copy.label,
+        stats: p.stats,
+        versions: versionStats(p.stats),
+        empty: p.copy.empty,
+    })),
+];
+const hasTabs = views.length > 1;
+
+const totals = [
+    {
+        icon: "pixelarticons:zap",
+        primary: true,
+        value: stats.totalDownloads,
+        label: copy.totalLabel,
+        hint: platforms.length > 0 ? copy.combinedHint : null,
+    },
+    ...platforms.map(platform => ({
+        icon: platform.icon,
+        primary: false,
+        value: platform.stats.totalDownloads,
+        label: `${platform.copy.label} · ${shareOf(platform.stats.totalDownloads, stats.totalDownloads).toFixed(1)}% ${copy.shareLabel}`,
+        hint: platform.copy.hint,
+    })),
+];
 ---
 
 <section id="launcher" class="mt-16 scroll-mt-8" aria-labelledby="launcher-stats-heading">
     <h2 id="launcher-stats-heading" class="font-display text-2xl font-bold tracking-[0.04em] uppercase" data-fade-in>
         {copy.heading}
     </h2>
+    {platforms.length > 0 && (
+        <p class="mt-3 text-sm text-(--text-dim)" data-fade-in>
+            {copy.subtitle}
+        </p>
+    )}
 
-    <div class="mt-8 flex flex-col gap-8 bg-(--bg-secondary) p-6 shadow-px sm:flex-row sm:items-center" data-fade-in>
-        <div class="flex flex-col items-center gap-2 text-center sm:w-64 sm:shrink-0">
-            <span class="flex size-12 items-center justify-center bg-(--bg-tertiary) text-(--accent) shadow-px-sm">
-                <Icon name="pixelarticons:zap" class="size-6" />
-            </span>
-            <span class="mt-2 font-display text-4xl font-bold">{formatNumber(stats.totalDownloads)}</span>
-            <span class="font-pixel text-(--text-dim)">{copy.totalLabel}</span>
+    <div class="mt-8 bg-(--bg-secondary) p-6 shadow-px" data-fade-in>
+        <ul class:list={["grid gap-6", platforms.length > 0 && "grid-cols-2 sm:grid-cols-3"]}>
+            {totals.map(total => (
+                <li
+                    class:list={[
+                        "flex",
+                        total.primary
+                            ? "col-span-full items-center gap-4 sm:col-span-1"
+                            : "flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4",
+                    ]}
+                >
+                    <span
+                        class:list={[
+                            "flex size-12 shrink-0 items-center justify-center bg-(--bg-tertiary) shadow-px-sm",
+                            total.primary ? "text-(--accent)" : "text-(--text-dim)",
+                        ]}
+                    >
+                        <Icon name={total.icon} class="size-6" />
+                    </span>
+                    <span class="flex min-w-0 flex-col">
+                        <span
+                            class:list={["font-display font-bold", total.primary ? "text-3xl" : "text-2xl sm:text-3xl"]}
+                            data-count-up={total.value}
+                        >
+                            {formatNumber(total.value)}
+                        </span>
+                        <span class="font-pixel text-(--text-dim)">{total.label}</span>
+                        {total.hint && (
+                            <span class="font-display text-xs text-(--text-dim) uppercase">{total.hint}</span>
+                        )}
+                    </span>
+                </li>
+            ))}
+        </ul>
+
+        <div class="mt-8 border-t-3 border-dotted border-(--overlay-muted) pt-6">
+            {hasTabs && <Tabs id="launcher" label={copy.filterLabel} tabs={views} />}
+
+            {views.map((view, i) => {
+                const isEmpty = view.stats.totalDownloads === 0 && view.empty !== null;
+                return (
+                    <TabPanel id="launcher" tab={view.key} tabbed={hasTabs} hidden={i > 0}>
+                        {isEmpty ? (
+                            <p class="flex items-center gap-3 text-sm text-(--text-dim)">
+                                <Icon name="pixelarticons:info-box" class="size-6 shrink-0" />
+                                {view.empty}
+                            </p>
+                        ) : (
+                            <div
+                                class:list={[
+                                    "grid gap-8",
+                                    view.versions.length > 0 && view.stats.topCountries.length > 0 && "md:grid-cols-2",
+                                ]}
+                            >
+                                {view.versions.length > 0 && (
+                                    <div class="min-w-0">
+                                        <h3 class="mb-3 font-display text-xs tracking-[0.04em] text-(--text-dim) uppercase">
+                                            {copy.versionsLabel}
+                                        </h3>
+                                        <BarList
+                                            kind="version"
+                                            items={view.versions}
+                                            segments={20}
+                                            label={`${copy.versionsLabel} — ${view.label}`}
+                                        />
+                                    </div>
+                                )}
+                                {view.stats.topCountries.length > 0 && (
+                                    <div class="min-w-0">
+                                        <h3 class="mb-3 font-display text-xs tracking-[0.04em] text-(--text-dim) uppercase">
+                                            {copy.countriesLabel}
+                                        </h3>
+                                        <BarList
+                                            kind="country"
+                                            items={view.stats.topCountries}
+                                            segments={20}
+                                            label={`${copy.countriesLabel} — ${copy.heading} (${view.label})`}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </TabPanel>
+                );
+            })}
         </div>
-
-        {stats.topCountries.length > 0 && (
-            <div class="min-w-0 flex-1">
-                <h3 class="mb-3 font-display text-xs tracking-[0.04em] text-(--text-dim) uppercase">
-                    {copy.countriesLabel}
-                </h3>
-                <BarList kind="country" items={stats.topCountries} label={`${copy.countriesLabel} — ${copy.heading}`} />
-            </div>
-        )}
     </div>
 </section>

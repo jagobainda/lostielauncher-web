@@ -1,15 +1,20 @@
 ---
 import { Icon } from "astro-icon/components";
-import type { CountryStat, OsStat } from "../../lib/stats";
+import type { CountryStat, OsStat, VersionStat } from "../../lib/downloads";
 import { formatNumber, countryCode, osIcon } from "../../lib/stats";
 
-type Props = { label: string } & ({ kind: "country"; items: CountryStat[] } | { kind: "os"; items: OsStat[] });
+type Props = { label: string; max?: number; segments?: number } & (
+    | { kind: "country"; items: CountryStat[] }
+    | { kind: "os"; items: (OsStat & { label?: string })[] }
+    | { kind: "version"; items: VersionStat[] }
+);
 
 const props = Astro.props;
 const { label } = props;
 
 interface Row {
     name: string;
+    title: string;
     count: number;
     percent: number;
     flag: string | null;
@@ -20,30 +25,44 @@ const rows: Row[] =
     props.kind === "country"
         ? props.items.map(item => ({
               name: item.country,
+              title: item.country,
               count: item.count,
               percent: item.percent,
               flag: countryCode(item.country),
               icon: null,
           }))
-        : props.items.map(item => ({
-              name: item.os,
-              count: item.count,
-              percent: item.percent,
-              flag: null,
-              icon: osIcon(item.os),
-          }));
+        : props.kind === "os"
+          ? props.items.map(item => ({
+                name: item.label ?? item.os,
+                title: item.os,
+                count: item.count,
+                percent: item.percent,
+                flag: null,
+                icon: osIcon(item.os),
+            }))
+          : props.items.map(item => ({
+                name: item.version,
+                title: item.version,
+                count: item.count,
+                percent: item.percent,
+                flag: null,
+                icon: null,
+            }));
 
-const max = Math.max(...rows.map(row => row.count), 1);
+const max = Math.max(props.max ?? 0, ...rows.map(row => row.count), 1);
 
-// Bars fill whole blocks only, like a segmented health bar
-const SEGMENTS = 10;
-const filledWidth = (count: number) => `${(Math.round((count / max) * SEGMENTS) / SEGMENTS) * 100}%`;
+// Bars fill whole blocks only, like a segmented health bar; any non-zero count paints at least one block
+const SEGMENTS = props.segments ?? 10;
+const filledWidth = (count: number) => {
+    const blocks = count > 0 ? Math.max(1, Math.round((count / max) * SEGMENTS)) : 0;
+    return `${(blocks / SEGMENTS) * 100}%`;
+};
 ---
 
 <ul class="space-y-1.5" aria-label={label}>
     {rows.map(row => (
         <li class="flex items-center gap-3 text-sm">
-            <span class="flex w-24 shrink-0 items-center gap-2 truncate" title={row.name}>
+            <span class="flex w-24 shrink-0 items-center gap-2 truncate" title={row.title}>
                 {row.flag && (
                     <img
                         src={`https://flagcdn.com/16x12/${row.flag}.png`}
@@ -61,7 +80,9 @@ const filledWidth = (count: number) => `${(Math.round((count / max) * SEGMENTS) 
             <span class="h-3 flex-1 bg-(--overlay-subtle)" style={`--segments:${SEGMENTS}`} data-segmented>
                 <span class="block h-full bg-(--chart-1)" style={`width:${filledWidth(row.count)}`} />
             </span>
-            <span class="w-12 shrink-0 text-right tabular-nums">{formatNumber(row.count)}</span>
+            <span class="w-12 shrink-0 text-right tabular-nums" data-count-up={row.count}>
+                {formatNumber(row.count)}
+            </span>
             <span class="w-12 shrink-0 text-right text-xs text-(--text-dim) tabular-nums">
                 {row.percent.toFixed(1)}%
             </span>

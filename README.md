@@ -1,34 +1,22 @@
-# lostielauncher-web
+<div align="center">
 
-LostieLauncher website built with Astro.
+# LostieLauncher
 
-## Stack
+**All of EricLostie's games, in one place.**
 
-Astro (static + per-route SSR) · Tailwind CSS · TypeScript strict · astro-icon · animejs ·
-Content Collections + Zod · `@astrojs/node` · `@astrojs/sitemap` · Prettier.
+[lostielauncher.jagoba.dev](https://lostielauncher.jagoba.dev) · [LostieLauncher app](https://github.com/jagobainda/LostieLauncher)
 
-## Development
+<br />
 
-```bash
-npm install
-npm run dev       # http://localhost:4321
-npm run build
-npm test          # node:test, no extra dependencies
-npm run format
-```
+<a href="https://lostielauncher.jagoba.dev">
+    <img src=".github/assets/landing.png" alt="LostieLauncher website landing page" width="100%" />
+</a>
 
-## Conventions
+<br />
+<br />
 
-Any change (pages, components, collections, scripts…) must follow the project-scoped skill:
+Official website of LostieLauncher, the free, open source launcher for Windows and Android.
 
-```
-/astro-implement
-```
+<sub>Want to help? Read the <a href="CONTRIBUTING.md">contributing guide</a>.</sub>
 
-The landing switches between Windows and Android and includes interactive launcher replicas in four locales.
-Replica copy lives in `src/content/launcher/`; catalogue, feed and release versions are fetched at build time.
-Fonts are self-hosted through the Astro Fonts API; Android Roboto is not preloaded.
-
-## Pending tasks
-
-See `TODO.md`.
+</div>

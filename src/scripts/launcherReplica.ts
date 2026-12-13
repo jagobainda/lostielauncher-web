@@ -1,4 +1,8 @@
+import { rememberLocale } from "./lang";
+
 export const THEME_EVENT = "replica:theme";
+
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export const applyReplicaTheme = (root: HTMLElement, name: string, style: string): void => {
     root.setAttribute("style", style);
@@ -23,20 +27,100 @@ const showView = (root: HTMLElement, view: string): void => {
     });
 };
 
+const initDialog = (root: HTMLElement): ((trigger: HTMLElement) => void) => {
+    const dialog = root.querySelector<HTMLElement>("[data-replica-dialog]");
+    if (!dialog) return () => {};
+    let returnFocus: HTMLElement | null = null;
+
+    const focusables = () => [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)];
+
+    const close = () => {
+        if (dialog.hidden) return;
+        dialog.hidden = true;
+        returnFocus?.focus();
+        returnFocus = null;
+    };
+
+    const open = (trigger: HTMLElement) => {
+        const picker = trigger.closest<HTMLDetailsElement>("details");
+        if (picker) {
+            picker.open = false;
+            returnFocus = picker.querySelector<HTMLElement>("summary") ?? trigger;
+        } else {
+            returnFocus = trigger;
+        }
+        dialog.hidden = false;
+        focusables()[0]?.focus();
+    };
+
+    dialog.addEventListener("click", event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest("[data-replica-dialog-close]")) {
+            close();
+            return;
+        }
+        if (event.target === dialog && dialog.hasAttribute("data-replica-dialog-dismissable")) {
+            close();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (dialog.hidden || dialog.getClientRects().length === 0) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            close();
+            return;
+        }
+        if (event.key !== "Tab") return;
+        const items = focusables();
+        if (!items.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = items[0]!;
+        const last = items[items.length - 1]!;
+        if (event.shiftKey) {
+            if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+                event.preventDefault();
+                last.focus();
+            }
+        } else if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    return open;
+};
+
 export const initReplica = (root: HTMLElement): void => {
+    const openDialog = initDialog(root);
     root.querySelectorAll<HTMLElement>("[data-replica-faqs]").forEach(initFaqSearch);
-    root.querySelectorAll<HTMLDetailsElement>("[data-replica-theme-picker]").forEach(picker => {
+    root.querySelectorAll<HTMLDetailsElement>("[data-replica-picker]").forEach(picker => {
         document.addEventListener("click", event => {
             if (event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
         });
         picker.addEventListener("keydown", event => {
-            if (event.key !== "Escape") return;
+            if (event.key !== "Escape" || !picker.open) return;
+            event.stopPropagation();
             picker.open = false;
             picker.querySelector("summary")?.focus();
         });
     });
     root.addEventListener("click", e => {
         const target = e.target instanceof Element ? e.target : null;
+        const demo = target?.closest<HTMLElement>("[data-replica-demo]");
+        if (demo) {
+            e.preventDefault();
+            openDialog(demo);
+            return;
+        }
+        const localeLink = target?.closest<HTMLElement>("[data-replica-locale]");
+        if (localeLink?.dataset.replicaLocale) {
+            rememberLocale(localeLink.dataset.replicaLocale);
+            localeLink.closest("details")?.removeAttribute("open");
+            return;
+        }
         const nav = target?.closest<HTMLElement>("[data-replica-nav]");
         if (nav?.dataset.replicaNav) showView(root, nav.dataset.replicaNav);
         const theme = target?.closest<HTMLElement>("[data-replica-theme]");

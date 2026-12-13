@@ -53,7 +53,8 @@ const replicas = { Desktop: DesktopReplica, Android: AndroidReplica };
                         type="button"
                         data-gallery-thumb
                         data-theme={theme.name}
-                        data-theme-style={themeStyle(theme)}
+                        data-theme-style-desktop={themeStyle(theme, "Desktop")}
+                        data-theme-style-android={themeStyle(theme, "Android")}
                         aria-pressed={theme === DEFAULT_THEME ? "true" : "false"}
                         class="min-h-11 cursor-pointer bg-(--bg-tertiary) px-4 py-1.5 font-pixel text-(--text-dim) shadow-px-sm transition-colors duration-75 ease-px hover:bg-(--ink) hover:text-(--text-color) aria-pressed:bg-(--accent) aria-pressed:text-white"
                     >
@@ -88,12 +89,17 @@ const replicas = { Desktop: DesktopReplica, Android: AndroidReplica };
         };
         const swap = (index: number) => {
             const thumb = thumbs[index];
-            if (!thumb?.dataset.theme || !thumb.dataset.themeStyle) return;
+            const name = thumb?.dataset.theme;
+            if (!name) return;
             current = index;
             thumbs.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
             replicas.forEach(replica => {
-                if (replica.dataset.theme !== thumb.dataset.theme) {
-                    applyReplicaTheme(replica, thumb.dataset.theme!, thumb.dataset.themeStyle!);
+                const style =
+                    replica.dataset.platform === "Android"
+                        ? thumb.dataset.themeStyleAndroid
+                        : thumb.dataset.themeStyleDesktop;
+                if (style && replica.dataset.theme !== name) {
+                    applyReplicaTheme(replica, name, style);
                 }
             });
         };

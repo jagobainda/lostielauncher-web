@@ -1,5 +1,6 @@
 ---
 import { localized, type HomeEntry } from "../../../lib/launcherCatalog";
+import { notificationKind } from "../../../lib/launcherReplica";
 import type { Locale } from "../../../lib/i18n";
 import DesktopFeedDate from "./DesktopFeedDate.astro";
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
     locale: Locale;
 }
 const { entry, locale } = Astro.props;
-const kind = ["info", "warning", "exclamation"].includes(entry.kind.toLowerCase()) ? entry.kind.toLowerCase() : "info";
+const kind = notificationKind(entry.kind);
 ---
 
 <article class="mb-[10em] grid grid-cols-[4em_1fr_auto] rounded-[8em] bg-(--lt-overlay-subtle) p-[14em]">

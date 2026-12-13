@@ -19,15 +19,15 @@ const { copy } = Astro.props;
                 type="text"
                 aria-label={copy.FaqsSearchPlaceholder}
                 placeholder={copy.FaqsSearchPlaceholder}
-                class="min-w-0 flex-1 border-0 bg-transparent text-[13em] text-(--lt-secondary-fg) placeholder:text-(--lt-secondary-fg-dim) focus:placeholder:text-transparent"
+                class="min-w-0 flex-1 border-0 bg-transparent text-[13em] text-(--lt-secondary-fg) caret-(--lt-secondary-fg) placeholder:text-(--lt-secondary-fg-dim) focus:placeholder:text-transparent focus-visible:outline-none!"
             />
             <button
                 data-faq-clear
                 hidden
                 type="button"
-                aria-label={copy.BtnCancel}
-                title={copy.BtnCancel}
-                class="flex size-[24em] cursor-pointer items-center justify-center rounded-[4em] text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light)"
+                aria-label={copy.TooltipClearFaqSearch}
+                title={copy.TooltipClearFaqSearch}
+                class="flex size-[24em] cursor-pointer items-center justify-center rounded-[4em] text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light) hover:text-(--lt-secondary-fg)"
             >
                 <Icon name="lucide:x" class="size-[12em]" />
             </button>

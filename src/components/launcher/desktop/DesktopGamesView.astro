@@ -26,9 +26,9 @@ const installed = games.filter(game => REPLICA_INSTALLED[game.id]);
             <button
                 type="button"
                 data-replica-nav="library"
-                class="mt-[12em] cursor-pointer rounded-[4em] bg-(--lt-primary-fg) px-[20em] py-[8em] text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover)"
+                class="mt-[12em] flex h-[34em] cursor-pointer items-center justify-center rounded-[4em] bg-(--lt-primary-fg) px-[20em] text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)"
             >
-                <span class="text-[13em]">{copy.GamesGoToLibrary}</span>
+                <span class="text-[13em] font-semibold">{copy.GamesGoToLibrary}</span>
             </button>
         </ReplicaEmptyState>
     )}

@@ -1,0 +1,64 @@
+---
+import Icon from "./DesktopIcon.astro";
+import type { DesktopCopy } from "../../../lib/types";
+
+interface Props {
+    copy: DesktopCopy;
+    downloadUrl: string;
+}
+
+const { copy, downloadUrl } = Astro.props;
+const titleId = "desktop-replica-dialog-title";
+---
+
+<div
+    data-replica-dialog
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={titleId}
+    class="absolute inset-0 z-30 flex items-center justify-center p-[20em]"
+>
+    <div class="grid max-h-[560em] min-h-[220em] w-[420em] max-w-full grid-rows-[50em_1fr_60em] border-[1em] border-(--lt-primary-fg) bg-(--lt-primary-bg) text-(--lt-secondary-fg)">
+        <div class="flex items-center justify-between">
+            <div class="ml-[16em] flex min-w-0 items-center">
+                <Icon name="mdi:information" class="size-[18em] shrink-0 text-(--lt-primary-fg)" />
+                <h2 id={titleId} class="ml-[8em] min-w-0 truncate">
+                    <span class="text-[13em] font-semibold text-(--lt-secondary-fg)">{copy.WebDemoTitle}</span>
+                </h2>
+            </div>
+            <button
+                type="button"
+                data-replica-dialog-close
+                aria-label={copy.TooltipClose}
+                title={copy.TooltipClose}
+                class="flex size-[50em] shrink-0 items-center justify-center bg-transparent text-(--lt-secondary-fg) hover:bg-(--lt-window-close)"
+            >
+                <Icon name="mdi:window-close" class="size-[12em]" />
+            </button>
+        </div>
+
+        <div class="flex items-center overflow-y-auto px-[20em]">
+            <p class="text-[13em] text-(--lt-secondary-fg)">{copy.WebDemoMessage}</p>
+        </div>
+
+        <div class="flex items-end justify-end gap-[8em] px-[20em] pb-[20em]">
+            <a
+                data-replica-dialog-download
+                href={downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex h-[34em] min-w-[90em] cursor-pointer items-center justify-center rounded-[4em] bg-(--lt-primary-fg) text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)"
+            >
+                <span class="text-[13em] font-semibold">{copy.BtnDownload}</span>
+            </a>
+            <button
+                type="button"
+                data-replica-dialog-close
+                class="flex h-[34em] min-w-[90em] cursor-pointer items-center justify-center rounded-[4em] bg-(--lt-overlay-medium) text-(--lt-secondary-fg) hover:bg-(--lt-overlay-strong) active:bg-(--lt-overlay-muted)"
+            >
+                <span class="text-[13em]">{copy.BtnOk}</span>
+            </button>
+        </div>
+    </div>
+</div>

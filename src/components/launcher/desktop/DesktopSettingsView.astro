@@ -5,6 +5,7 @@ import type { DesktopCopy } from "../../../lib/types";
 import { LOCALE_LABELS, type Locale } from "../../../lib/i18n";
 import { DEFAULT_THEME } from "../../../lib/launcherReplica";
 import DesktopScrollArea from "./DesktopScrollArea.astro";
+import ReplicaLanguageOptions from "../ReplicaLanguageOptions.astro";
 import ReplicaThemeOptions from "../ReplicaThemeOptions.astro";
 interface Props {
     copy: DesktopCopy;
@@ -34,9 +35,16 @@ const toggles = [
                                 <Icon name={item.icon} class="mr-[10em] size-[16em] text-(--lt-secondary-fg-dim)" />
                                 <span class="text-[13em]">{item.label}</span>
                             </div>
-                            <span class="flex h-[24em] w-[44em] items-center rounded-[12em] bg-(--lt-overlay-muted) px-[3em]">
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked="false"
+                                aria-label={item.label}
+                                data-replica-demo
+                                class="flex h-[24em] w-[44em] cursor-pointer items-center rounded-[12em] bg-(--lt-overlay-muted) px-[3em]"
+                            >
                                 <span class="size-[18em] rounded-[9em] bg-(--lt-secondary-fg)"></span>
-                            </span>
+                            </button>
                         </div>
                         <div class="mx-[16em] h-[1em] bg-(--lt-overlay-light)"></div>
                     </>
@@ -46,9 +54,13 @@ const toggles = [
                         <Icon name="mdi:refresh" class="mr-[10em] size-[16em] text-(--lt-secondary-fg-dim)" />
                         <span class="text-[13em]">{version}</span>
                     </div>
-                    <span class="flex h-[32em] items-center rounded-[4em] bg-(--lt-overlay-muted) px-[12em] hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-light)">
+                    <button
+                        type="button"
+                        data-replica-demo
+                        class="flex h-[32em] cursor-pointer items-center rounded-[4em] bg-(--lt-overlay-muted) px-[12em] hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-light)"
+                    >
                         <span class="text-[12em]">{copy.SettingsCheckForUpdates}</span>
-                    </span>
+                    </button>
                 </div>
                 <div class="mx-[16em] h-[1em] bg-(--lt-overlay-light)"></div>
                 <div class="px-[16em] py-[14em]">
@@ -57,16 +69,24 @@ const toggles = [
                         <span class="text-[13em]">{copy.SettingsDownloadDir}</span>
                     </div>
                     <div class="flex items-center gap-[8em]">
-                        <span class="flex-1 rounded-[4em] bg-(--lt-tertiary-bg) px-[10em] py-[7em]">
-                            <span class="text-[12em]">C:\Users\Player</span>
+                        <span class="flex h-[32em] min-w-0 flex-1 items-center rounded-[4em] bg-(--lt-tertiary-bg) px-[10em]">
+                            <span class="truncate text-[12em]">C:\Users\Player</span>
                         </span>
-                        <span class="flex h-[32em] items-center rounded-[4em] bg-(--lt-overlay-muted) px-[12em] hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-light)">
+                        <button
+                            type="button"
+                            data-replica-demo
+                            class="flex h-[32em] shrink-0 cursor-pointer items-center rounded-[4em] bg-(--lt-overlay-muted) px-[12em] hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-light)"
+                        >
                             <span class="text-[12em]">{copy.BtnBrowse}</span>
-                        </span>
+                        </button>
                     </div>
-                    <div class="mt-[8em] flex gap-[6em]">
-                        <span class="text-[12em] text-(--lt-secondary-fg-dim)">{copy.SettingsGamesStoredIn}</span>
-                        <span class="text-[12em]">C:\Users\Player\LostieLauncher</span>
+                    <div class="mt-[8em] flex min-w-0 items-center gap-[6em]">
+                        <span class="shrink-0 text-[12em] text-(--lt-secondary-fg-dim)">
+                            {copy.SettingsGamesStoredIn}
+                        </span>
+                        <span class="min-w-0 truncate text-[12em]" title="C:\Users\Player\LostieLauncher">
+                            C:\Users\Player\LostieLauncher
+                        </span>
                     </div>
                 </div>
             </div>
@@ -79,10 +99,18 @@ const toggles = [
                         <Icon name="mdi:translate" class="mr-[10em] size-[16em] text-(--lt-secondary-fg-dim)" />
                         <span class="text-[13em]">{copy.SettingsLanguage}</span>
                     </div>
-                    <span class="flex h-[34em] w-[160em] items-center justify-between rounded-[4em] bg-(--lt-tertiary-bg) pl-[10em] pr-[11em]">
-                        <span class="text-[12em]">{LOCALE_LABELS[locale]}</span>
-                        <span class="size-0 border-x-[4em] border-t-[4em] border-x-transparent border-t-(--lt-secondary-fg-dim)"></span>
-                    </span>
+                    <details data-replica-picker class="relative">
+                        <summary
+                            aria-label={copy.SettingsLanguage}
+                            class="flex h-[34em] w-[160em] cursor-pointer list-none items-center justify-between rounded-[4em] bg-(--lt-tertiary-bg) pr-[11em] pl-[10em] [&::-webkit-details-marker]:hidden"
+                        >
+                            <span class="text-[12em]">{LOCALE_LABELS[locale]}</span>
+                            <span class="size-0 border-x-[4em] border-t-[4em] border-x-transparent border-t-(--lt-secondary-fg-dim)"></span>
+                        </summary>
+                        <div class="absolute right-0 bottom-[36em] z-10 w-[160em] rounded-[4em] bg-(--lt-secondary-bg) p-[4em] shadow-[0_2em_8em_var(--lt-popup-shadow)]">
+                            <ReplicaLanguageOptions platform="Desktop" {locale} />
+                        </div>
+                    </details>
                 </div>
                 <div class="mx-[16em] h-[1em] bg-(--lt-overlay-light)"></div>
                 <div class="mx-[16em] flex items-center justify-between py-[14em]">
@@ -90,18 +118,20 @@ const toggles = [
                         <Icon name="mdi:palette" class="mr-[10em] size-[16em] text-(--lt-secondary-fg-dim)" />
                         <span class="text-[13em]">{copy.SettingsTheme}</span>
                     </div>
-                    <details data-replica-theme-picker class="relative">
+                    <details data-replica-picker class="relative">
                         <summary
                             aria-label={copy.SettingsTheme}
-                            class="flex h-[34em] w-[160em] cursor-pointer list-none [&::-webkit-details-marker]:hidden items-center justify-between rounded-[4em] bg-(--lt-tertiary-bg) pl-[10em] pr-[11em]"
+                            class="flex h-[34em] w-[160em] cursor-pointer list-none items-center justify-between rounded-[4em] bg-(--lt-tertiary-bg) pr-[11em] pl-[10em] [&::-webkit-details-marker]:hidden"
                         >
                             <span data-replica-theme-name class="text-[12em]">
                                 {DEFAULT_THEME.name}
                             </span>
                             <span class="size-0 border-x-[4em] border-t-[4em] border-x-transparent border-t-(--lt-secondary-fg-dim)"></span>
                         </summary>
-                        <div class="absolute right-0 bottom-[36em] z-10 w-[160em] shadow-[0_2em_8em_var(--lt-popup-shadow)] rounded-[4em] bg-(--lt-secondary-bg) p-[4em]">
-                            <ReplicaThemeOptions platform="Desktop" />
+                        <div class="absolute right-0 bottom-[36em] z-10 w-[160em] rounded-[4em] bg-(--lt-secondary-bg) p-[4em] shadow-[0_2em_8em_var(--lt-popup-shadow)]">
+                            <DesktopScrollArea class="max-h-[192em]">
+                                <ReplicaThemeOptions platform="Desktop" />
+                            </DesktopScrollArea>
                         </div>
                     </details>
                 </div>

@@ -1,9 +1,11 @@
 ---
 import { getEntry } from "astro:content";
 import type { Locale } from "../../../lib/i18n";
+import { getLauncherReleases } from "../../../lib/launcher";
 import { getCatalog, getHomeFeed } from "../../../lib/launcherCatalog";
 import { DEFAULT_THEME, themeStyle } from "../../../lib/launcherReplica";
 import DesktopShell from "./DesktopShell.astro";
+import DesktopMessageBox from "./DesktopMessageBox.astro";
 import DesktopHomeView from "./DesktopHomeView.astro";
 import DesktopGamesView from "./DesktopGamesView.astro";
 import DesktopLibraryView from "./DesktopLibraryView.astro";
@@ -15,7 +17,12 @@ interface Props {
     label: string;
 }
 const { locale, label } = Astro.props;
-const [entry, games, feed] = await Promise.all([getEntry("launcherDesktop", locale), getCatalog(), getHomeFeed()]);
+const [entry, games, feed, releases] = await Promise.all([
+    getEntry("launcherDesktop", locale),
+    getCatalog(),
+    getHomeFeed(),
+    getLauncherReleases(),
+]);
 if (!entry) throw new Error(`Missing desktop launcher copy: ${locale}`);
 const copy = entry.data;
 ---
@@ -23,13 +30,14 @@ const copy = entry.data;
 <div
     data-replica
     data-desktop-replica
+    data-platform="Desktop"
     data-theme={DEFAULT_THEME.name}
     role="group"
     aria-label={label}
-    style={themeStyle(DEFAULT_THEME)}
+    style={themeStyle(DEFAULT_THEME, "Desktop")}
     class="desktop-replica w-full max-w-250 font-sans @container"
 >
-    <div class="text-[0.1cqw] leading-[1.333333] text-left h-[650em] overflow-hidden border-[1em] border-(--lt-primary-fg) bg-(--lt-primary-bg) text-(--lt-secondary-fg)">
+    <div class="relative text-[0.1cqw] leading-[1.333333] text-left h-[650em] overflow-hidden border-[1em] border-(--lt-primary-fg) bg-(--lt-primary-bg) text-(--lt-secondary-fg)">
         <DesktopShell copy={copy}>
             <DesktopHomeView copy={copy} feed={feed} locale={locale} />
             <DesktopGamesView copy={copy} games={games} />
@@ -37,6 +45,7 @@ const copy = entry.data;
             <DesktopFaqsView copy={copy} />
             <DesktopSettingsView copy={copy} locale={locale} />
         </DesktopShell>
+        <DesktopMessageBox copy={copy} downloadUrl={releases.Desktop.downloadUrl} />
     </div>
 </div>
 

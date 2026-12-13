@@ -2,9 +2,11 @@
 import { Font } from "astro:assets";
 import { getEntry } from "astro:content";
 import type { Locale } from "../../../lib/i18n";
+import { getLauncherReleases } from "../../../lib/launcher";
 import { getCatalog, getHomeFeed } from "../../../lib/launcherCatalog";
 import { DEFAULT_THEME, themeStyle } from "../../../lib/launcherReplica";
 import AndroidLauncherShell from "./AndroidLauncherShell.astro";
+import AndroidMessageBox from "./AndroidMessageBox.astro";
 import AndroidHomeScreen from "./AndroidHomeScreen.astro";
 import AndroidGamesScreen from "./AndroidGamesScreen.astro";
 import AndroidLibraryScreen from "./AndroidLibraryScreen.astro";
@@ -17,7 +19,12 @@ interface Props {
 }
 
 const { locale, label } = Astro.props;
-const [entry, games, feed] = await Promise.all([getEntry("launcherAndroid", locale), getCatalog(), getHomeFeed()]);
+const [entry, games, feed, releases] = await Promise.all([
+    getEntry("launcherAndroid", locale),
+    getCatalog(),
+    getHomeFeed(),
+    getLauncherReleases(),
+]);
 if (!entry) throw new Error(`Missing Android launcher copy: ${locale}`);
 const copy = entry.data;
 ---
@@ -27,30 +34,34 @@ const copy = entry.data;
 <div
     data-replica
     data-android-replica
+    data-platform="Android"
     data-theme={DEFAULT_THEME.name}
     role="group"
     aria-label={label}
-    style={themeStyle(DEFAULT_THEME)}
+    style={themeStyle(DEFAULT_THEME, "Android")}
     class="android-replica w-full max-w-93 font-(family-name:--font-roboto) leading-[1.2] tracking-normal @container"
 >
     <div class="bg-(--ink) p-[6em] text-[calc(100cqw/372)]">
-        <AndroidLauncherShell {copy}>
-            <div data-replica-view="home" data-title={copy.titleHome} hidden class="h-full">
-                <AndroidHomeScreen {copy} {feed} {locale} />
-            </div>
-            <div data-replica-view="games" data-title={copy.titleGames} hidden class="h-full">
-                <AndroidGamesScreen {copy} {games} />
-            </div>
-            <div data-replica-view="library" data-title={copy.titleLibrary} class="h-full">
-                <AndroidLibraryScreen {copy} {games} />
-            </div>
-            <div data-replica-view="faqs" data-title={copy.titleFaqs} hidden class="h-full">
-                <AndroidFaqsScreen {copy} />
-            </div>
-            <div data-replica-view="settings" data-title={copy.titleSettings} hidden class="h-full">
-                <AndroidSettingsScreen {copy} {locale} />
-            </div>
-        </AndroidLauncherShell>
+        <div class="relative">
+            <AndroidLauncherShell {copy}>
+                <div data-replica-view="home" data-title={copy.titleHome} hidden class="h-full">
+                    <AndroidHomeScreen {copy} {feed} {locale} />
+                </div>
+                <div data-replica-view="games" data-title={copy.titleGames} hidden class="h-full">
+                    <AndroidGamesScreen {copy} {games} />
+                </div>
+                <div data-replica-view="library" data-title={copy.titleLibrary} class="h-full">
+                    <AndroidLibraryScreen {copy} {games} />
+                </div>
+                <div data-replica-view="faqs" data-title={copy.titleFaqs} hidden class="h-full">
+                    <AndroidFaqsScreen {copy} />
+                </div>
+                <div data-replica-view="settings" data-title={copy.titleSettings} hidden class="h-full">
+                    <AndroidSettingsScreen {copy} {locale} />
+                </div>
+            </AndroidLauncherShell>
+            <AndroidMessageBox copy={copy} downloadUrl={releases.Android.downloadUrl} />
+        </div>
     </div>
 </div>
 
@@ -60,7 +71,6 @@ const copy = entry.data;
 </script>
 
 <style>
-    /* Native app styling must reach the child screens and override the site's pixel icons. */
     .android-replica :global(svg[data-icon]) {
         shape-rendering: geometricPrecision;
     }
@@ -77,16 +87,10 @@ const copy = entry.data;
     }
 
     .android-replica :global(.android-scroll) {
-        scrollbar-width: thin;
-        scrollbar-color: var(--lt-overlay-medium) transparent;
+        scrollbar-width: none;
     }
 
     .android-replica :global(.android-scroll::-webkit-scrollbar) {
-        width: 8em;
-    }
-
-    .android-replica :global(.android-scroll::-webkit-scrollbar-thumb) {
-        background: var(--lt-overlay-medium);
-        border-radius: 4em;
+        display: none;
     }
 </style>

@@ -125,8 +125,14 @@ Compose), shown in the landing gallery. Inside them, fidelity to the real app wi
 
 - They use the apps' real rounded corners, typography (Segoe UI / Roboto) and icon sets (`lucide:*`, `mdi:*`,
   `simple-icons:*`, as in the apps' sources), not `pixelarticons` nor the pixel-box tokens.
-- Colours come only from the `--lt-*` variables set by `themeStyle()` (`lib/launcherReplica.ts`), so the
-  10 launcher themes recolour everything; no hard-coded theme colours.
+- Colours come only from the `--lt-*` variables set by `themeStyle(theme, platform)` (`lib/launcherReplica.ts`),
+  so the 10 launcher themes recolour everything; no hard-coded theme colours. A theme value that differs between
+  apps is a `Record<LauncherPlatform, string>` (e.g. Cefireon's `primaryFgHover`); fixed app colours go in
+  `FIXED_COLORS`.
+- Buttons the web can't perform (play, download, folders, toggles…) only add `data-replica-demo`;
+  `scripts/launcherReplica.ts` opens that platform's demo message box (`DesktopMessageBox` / `AndroidMessageBox`).
+- Theme and language dropdowns are `<details data-replica-picker>`; sample install data (version, playtime,
+  special type, help folder) lives in `REPLICA_INSTALLED` (`lib/launcherCatalog.ts`).
 - UI strings live in the `launcherDesktop` / `launcherAndroid` collections, copied verbatim from the apps'
   translations; strings the apps themselves leave untranslated stay as literals.
 - Sizes are design pixels in `em` over a `cqw`-scaled root, so a replica scales like a screenshot.

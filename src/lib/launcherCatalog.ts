@@ -29,10 +29,16 @@ export interface HomeFeed {
     notifications: HomeEntry[];
 }
 
-// Games the replica pretends are installed, by catalogue id, with the version on disk: an older one shows an update
-export const REPLICA_INSTALLED: Record<string, string> = {
-    "6b49940d-5910-49e5-aab8-f933cd51c388": "v4.14.0",
-    "8fb208ee-cab1-43d0-b9a0-8f4781af8cd0": "v2.10.0",
+export interface ReplicaInstall {
+    version: string;
+    playtimeMinutes: number;
+    specialType?: string;
+    helpFolder?: boolean;
+}
+
+export const REPLICA_INSTALLED: Record<string, ReplicaInstall> = {
+    "6b49940d-5910-49e5-aab8-f933cd51c388": { version: "v4.14.0", playtimeMinutes: 200, helpFolder: true },
+    "8fb208ee-cab1-43d0-b9a0-8f4781af8cd0": { version: "v2.10.0", playtimeMinutes: 754, specialType: "Randomlocke" },
 };
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";

@@ -39,14 +39,23 @@ export const getLatestVersion = (): Promise<string | null> => {
     return latestVersion;
 };
 
-export const parseAndroidRelease = (raw: unknown): AndroidRelease | null =>
-    isObject(raw) &&
-    typeof raw.versionName === "string" &&
-    raw.versionName.trim() !== "" &&
-    typeof raw.downloadUrl === "string" &&
-    raw.downloadUrl.startsWith("https://")
-        ? { versionName: raw.versionName.trim(), downloadUrl: raw.downloadUrl }
-        : null;
+const APK_HOSTS = new Set(["ericlostie-launcher.jagoba.dev", "cdn.jagoba.dev"]);
+
+const apkUrl = (value: unknown): string | null => {
+    if (typeof value !== "string") return null;
+    try {
+        const url = new URL(value);
+        return APK_HOSTS.has(url.hostname) && value.startsWith(`https://${url.hostname}/`) ? url.href : null;
+    } catch {
+        return null;
+    }
+};
+
+export const parseAndroidRelease = (raw: unknown): AndroidRelease | null => {
+    if (!isObject(raw) || typeof raw.versionName !== "string" || raw.versionName.trim() === "") return null;
+    const downloadUrl = apkUrl(raw.downloadUrl);
+    return downloadUrl ? { versionName: raw.versionName.trim(), downloadUrl } : null;
+};
 
 export const getLatestAndroidRelease = (): Promise<AndroidRelease | null> => {
     latestAndroidRelease ??= fetchJson(ANDROID_RELEASE_URL).then(parseAndroidRelease);

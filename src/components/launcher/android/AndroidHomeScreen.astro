@@ -14,7 +14,7 @@ const { feed, locale, copy } = Astro.props;
 ---
 
 {!feed.news.length && !feed.notifications.length ? (
-    <ReplicaEmptyState platform="Android" icon="lucide:wifi-off" text={copy.homeNoContent} />
+    <ReplicaEmptyState platform="Android" icon="mdi:cloud-off-outline" text={copy.homeNoContent} />
 ) : (
     <div class="h-full p-[20em]">
         <div class="android-scroll h-full overflow-y-auto">
@@ -24,7 +24,12 @@ const { feed, locale, copy } = Astro.props;
             {feed.news.length ? (
                 feed.news.map(entry => <AndroidContentCard {entry} {locale} kind="news" />)
             ) : (
-                <ReplicaEmptyState platform="Android" icon="lucide:newspaper" text={copy.homeNoContent} compact />
+                <ReplicaEmptyState
+                    platform="Android"
+                    icon="mdi:newspaper-variant-outline"
+                    text={copy.homeNoContent}
+                    compact
+                />
             )}
             <div class="mt-[10em] mb-[14em]">
                 <h2 class="text-[18em] font-semibold">{copy.homeNotifications}</h2>
@@ -32,7 +37,7 @@ const { feed, locale, copy } = Astro.props;
             {feed.notifications.length ? (
                 feed.notifications.map(entry => <AndroidContentCard {entry} {locale} kind="notification" />)
             ) : (
-                <ReplicaEmptyState platform="Android" icon="lucide:bell-off" text={copy.homeNoContent} compact />
+                <ReplicaEmptyState platform="Android" icon="mdi:bell-off-outline" text={copy.homeNoContent} compact />
             )}
         </div>
     </div>

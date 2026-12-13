@@ -1,5 +1,5 @@
 ---
-import { formatFeedDate } from "../../../lib/launcherReplica";
+import { formatFeedDate, notificationKind } from "../../../lib/launcherReplica";
 import { localized, type HomeEntry } from "../../../lib/launcherCatalog";
 import type { Locale } from "../../../lib/i18n";
 import ReplicaLinkText from "../ReplicaLinkText.astro";
@@ -13,13 +13,11 @@ const { entry, locale, kind } = Astro.props;
 const formattedDate = formatFeedDate(entry.date, locale, kind === "news");
 const title = localized(entry.title, locale);
 const body = localized(entry.body, locale);
+const stripeKind = kind === "notification" ? notificationKind(entry.kind) : null;
 ---
 
 <article
-    class:list={[
-        "mb-[10em] rounded-[8em] bg-(--lt-overlay-subtle)",
-        kind === "news" ? "p-[16em]" : "flex gap-[12em] p-[14em]",
-    ]}
+    class:list={["mb-[10em] rounded-[8em] bg-(--lt-overlay-subtle)", kind === "news" ? "p-[16em]" : "flex p-[14em]"]}
 >
     {kind === "news" ? (
         <>
@@ -44,19 +42,19 @@ const body = localized(entry.body, locale);
                 class:list={[
                     "w-[4em] shrink-0 rounded-[2em]",
                     {
-                        "bg-(--lt-notification-info)": entry.kind === "Info",
-                        "bg-(--lt-notification-warning)": entry.kind === "Warning",
-                        "bg-(--lt-notification-exclamation)": entry.kind !== "Info" && entry.kind !== "Warning",
+                        "bg-(--lt-notification-info)": stripeKind === "info",
+                        "bg-(--lt-notification-warning)": stripeKind === "warning",
+                        "bg-(--lt-notification-exclamation)": stripeKind === "exclamation",
                     },
                 ]}
             ></div>
-            <div class="min-w-0 flex-1 self-center">
+            <div class="ml-[12em] min-w-0 flex-1 self-center">
                 <h3 class="text-[13em] font-semibold">{title}</h3>
                 <div class="mt-[4em]">
                     <p class="text-[12em] whitespace-pre-wrap text-(--lt-secondary-fg-dim)">{body}</p>
                 </div>
             </div>
-            <div class="pt-[2em]">
+            <div class="pt-[2em] pl-[8em]">
                 <time datetime={entry.date} class="text-[11em] whitespace-nowrap text-(--lt-secondary-fg-dim)">
                     {formattedDate}
                 </time>

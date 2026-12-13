@@ -5,7 +5,6 @@ interface Props {
     class?: string;
 }
 const { name, class: className } = Astro.props;
-// WPF stretches the geometry bounds; Iconify's original view boxes include extra padding.
 const bounds: Record<string, string> = {
     "lucide:refresh-cw": "2 2 20 20",
     "lucide:minus": "4 11 16 2",
@@ -21,16 +20,20 @@ const bounds: Record<string, string> = {
     "lucide:chevron-down": "5 8 14 8",
     "mdi:harddisk": "4 2 16 20",
     "mdi:tag-outline": "2 2 20 20",
+    "mdi:clock-outline": "2 2 20 20",
     "mdi:check": "3.5 5.59 17.5 13.41",
     "mdi:download": "5 3 14 17",
     "mdi:update": "3 3 18 18",
     "mdi:play": "8 5.14 11 14",
+    "mdi:help-circle-outline": "2 2 20 20",
     "mdi:key-variant": "2 2 20 20",
     "mdi:folder-open": "2 4 21.21 16",
     "mdi:trash-can-outline": "4 3 16 18",
     "mdi:arrow-right": "4 4.08 15.84 15.84",
     "mdi:launch": "3 3 18 18",
     "mdi:window-minimize": "4 10 16 4",
+    "mdi:window-close": "5 5 14 14",
+    "mdi:information": "2 2 20 20",
     "mdi:refresh": "4 4 16 16",
     "mdi:folder-download": "2 4 20 16",
     "mdi:translate": "1 2 22 20",

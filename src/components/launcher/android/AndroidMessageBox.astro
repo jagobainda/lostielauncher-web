@@ -1,0 +1,65 @@
+---
+import Icon from "./AndroidIcon.astro";
+import type { AndroidCopy } from "../../../lib/types";
+
+interface Props {
+    copy: AndroidCopy;
+    downloadUrl: string;
+}
+
+const { copy, downloadUrl } = Astro.props;
+const titleId = "android-replica-dialog-title";
+---
+
+<div
+    data-replica-dialog
+    data-replica-dialog-dismissable
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={titleId}
+    class="absolute inset-0 z-30 flex items-center justify-center bg-(--lt-dialog-scrim) p-[16em]"
+>
+    <div class="flex max-h-[560em] min-h-[220em] w-full max-w-[420em] flex-col justify-between border-[1em] border-(--lt-primary-fg) bg-(--lt-primary-bg) text-(--lt-secondary-fg)">
+        <div class="flex min-h-[50em] w-full items-center pl-[16em]">
+            <Icon name="mdi:information" class="size-[18em] shrink-0 text-(--lt-primary-fg)" />
+            <div class="min-w-0 flex-1 py-[6em] pl-[8em]">
+                <h2 id={titleId} class="text-[13em] font-semibold text-(--lt-secondary-fg)">
+                    {copy.webDemoTitle}
+                </h2>
+            </div>
+            <button
+                type="button"
+                data-replica-dialog-close
+                aria-label={copy.btnClose}
+                title={copy.btnClose}
+                class="flex size-[50em] shrink-0 items-center justify-center bg-transparent text-(--lt-secondary-fg) hover:bg-(--lt-window-close) active:bg-(--lt-window-close)"
+            >
+                <Icon name="mdi:window-close" class="size-[12em]" />
+            </button>
+        </div>
+
+        <div class="android-scroll my-auto overflow-y-auto px-[20em]">
+            <p class="text-[13em] leading-[1.35] text-(--lt-secondary-fg)">{copy.webDemoMessage}</p>
+        </div>
+
+        <div class="flex min-h-[60em] w-full flex-wrap content-start items-start justify-end gap-[8em] px-[20em] pt-[6em] pb-[20em]">
+            <a
+                data-replica-dialog-download
+                href={downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex min-h-[34em] min-w-[90em] items-center justify-center rounded-[4em] bg-(--lt-primary-fg) px-[10em] text-center text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)"
+            >
+                <span class="text-[13em] font-semibold">{copy.btnDownload}</span>
+            </a>
+            <button
+                type="button"
+                data-replica-dialog-close
+                class="flex min-h-[34em] min-w-[90em] items-center justify-center rounded-[4em] bg-(--lt-overlay-medium) px-[10em] text-center text-(--lt-secondary-fg) hover:bg-(--lt-overlay-strong) active:bg-(--lt-overlay-muted)"
+            >
+                <span class="text-[13em]">{copy.btnOk}</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -11,11 +11,11 @@ const { platform } = Astro.props;
     <button
         type="button"
         data-replica-theme={theme.name}
-        data-theme-style={themeStyle(theme)}
+        data-theme-style={themeStyle(theme, platform)}
         aria-pressed={theme.name === DEFAULT_THEME.name}
         class:list={[
-            "block w-full rounded-[3em] px-[8em] py-[6em] text-left hover:bg-(--lt-overlay-light) aria-pressed:bg-(--lt-overlay-muted)",
-            { "cursor-pointer": platform === "Desktop" },
+            "block w-full rounded-[3em] px-[8em] py-[6em] text-left not-aria-pressed:hover:bg-(--lt-overlay-light) aria-pressed:bg-(--lt-overlay-muted)",
+            platform === "Desktop" ? "cursor-pointer" : "not-aria-pressed:active:bg-(--lt-overlay-light)",
         ]}
     >
         <span class="text-[12em]">{theme.name}</span>

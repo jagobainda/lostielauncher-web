@@ -9,8 +9,11 @@
     "faqsClearSearch": "Clear search",
     "btnDownload": "Download",
     "btnDownloaded": "Downloaded",
+    "btnRetry": "Retry",
     "btnUpdate": "Update",
     "btnPlay": "Play",
+    "btnClose": "Close",
+    "btnOk": "OK",
     "tooltipUninstall": "Uninstall game",
     "tooltipSwitchSpecialVersion": "Switch to special version",
     "settingsGeneral": "General",
@@ -25,6 +28,8 @@
     "homeNews": "News",
     "homeNotifications": "Notifications",
     "homeNoContent": "No content",
+    "webDemoTitle": "Available in the launcher",
+    "webDemoMessage": "This action is only available in the Android app. Download LostieLauncher for Android to use it.",
     "faqs": [
         {
             "question": "How do I download a game?",

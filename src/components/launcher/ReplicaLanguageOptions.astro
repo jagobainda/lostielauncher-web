@@ -1,0 +1,34 @@
+---
+import type { LauncherPlatform } from "../../lib/downloads";
+import type { Locale } from "../../lib/i18n";
+import { LAUNCHER_LANGUAGES, launcherLanguageHref } from "../../lib/launcherReplica";
+
+interface Props {
+    platform: LauncherPlatform;
+    locale: Locale;
+}
+
+const { platform, locale } = Astro.props;
+const itemClass = [
+    "block w-full rounded-[3em] px-[8em] py-[6em] text-left not-aria-[current=true]:hover:bg-(--lt-overlay-light) aria-[current=true]:bg-(--lt-overlay-muted)",
+    platform === "Desktop" ? "cursor-pointer" : "not-aria-[current=true]:active:bg-(--lt-overlay-light)",
+];
+---
+
+{LAUNCHER_LANGUAGES.map(language => {
+    const href = launcherLanguageHref(language);
+    return href ? (
+        <a
+            href={href}
+            data-replica-locale={language.locale}
+            aria-current={language.locale === locale ? "true" : undefined}
+            class:list={itemClass}
+        >
+            <span class="text-[12em]">{language.label}</span>
+        </a>
+    ) : (
+        <button type="button" data-replica-demo class:list={itemClass}>
+            <span class="text-[12em]">{language.label}</span>
+        </button>
+    );
+})}

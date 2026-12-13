@@ -20,24 +20,28 @@ const version = formatDisplayVersion(releases.Android.version);
 <div class="android-scroll h-full overflow-y-auto px-[20em] pt-[20em] pb-[4em]">
     <div class="mb-[24em]">
         <AndroidSettingsSection title={copy.settingsGeneral}>
-            <AndroidSettingsRow icon="mdi:update" label={copy.settingsAutoUpdate}>
+            <AndroidSettingsRow icon="mdi:update" label={copy.settingsAutoUpdate} demoSwitch>
                 <span class="flex h-[24em] w-[44em] shrink-0 items-center rounded-[12em] bg-(--lt-overlay-muted) px-[3em]">
                     <span class="size-[18em] rounded-full bg-(--lt-secondary-fg)"></span>
                 </span>
             </AndroidSettingsRow>
             <AndroidSettingsRow icon="mdi:refresh" label={version} divider>
-                <span class="flex h-[34em] shrink-0 items-center justify-center rounded-[4em] bg-(--lt-overlay-medium) px-[12em]">
+                <button
+                    type="button"
+                    data-replica-demo
+                    class="flex h-[34em] shrink-0 items-center justify-center rounded-[4em] bg-(--lt-overlay-medium) px-[12em] text-(--lt-secondary-fg) hover:bg-(--lt-overlay-strong) active:bg-(--lt-overlay-muted)"
+                >
                     <span class="text-[13em] whitespace-nowrap">{copy.settingsCheckForUpdates}</span>
-                </span>
+                </button>
             </AndroidSettingsRow>
         </AndroidSettingsSection>
     </div>
     <AndroidSettingsSection title={copy.settingsAppearance}>
         <AndroidSettingsRow icon="mdi:translate" label={copy.settingsLanguage}>
-            <AndroidLauncherComboBox kind="static" label={copy.settingsLanguage} value={LOCALE_LABELS[locale]} />
+            <AndroidLauncherComboBox label={copy.settingsLanguage} value={LOCALE_LABELS[locale]} {locale} />
         </AndroidSettingsRow>
         <AndroidSettingsRow icon="mdi:palette" label={copy.settingsTheme} divider>
-            <AndroidLauncherComboBox kind="theme" label={copy.settingsTheme} value={DEFAULT_THEME.name} />
+            <AndroidLauncherComboBox label={copy.settingsTheme} value={DEFAULT_THEME.name} />
         </AndroidSettingsRow>
     </AndroidSettingsSection>
 </div>

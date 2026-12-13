@@ -18,5 +18,13 @@ const { games, copy } = Astro.props;
         ))}
     </div>
 ) : (
-    <ReplicaEmptyState platform="Android" icon="lucide:wifi-off" text={copy.libraryNoContent} />
+    <ReplicaEmptyState platform="Android" icon="mdi:cloud-off-outline" text={copy.libraryNoContent}>
+        <button
+            type="button"
+            data-replica-demo
+            class="mt-[12em] flex h-[34em] items-center rounded-[4em] bg-(--lt-primary-fg) px-[20em] text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)"
+        >
+            <span class="text-[13em] font-semibold">{copy.btnRetry}</span>
+        </button>
+    </ReplicaEmptyState>
 )}

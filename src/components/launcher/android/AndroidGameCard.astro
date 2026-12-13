@@ -13,14 +13,21 @@ interface Props {
     kind: "library" | "installed";
 }
 const { game, copy, kind } = Astro.props;
-const installed = REPLICA_INSTALLED[game.id];
-const hasUpdate = installed && installed !== game.version;
+const install = REPLICA_INSTALLED[game.id];
+const installed = install?.version;
+const hasUpdate = Boolean(installed && installed !== game.version);
+const canPlay = !hasUpdate || Boolean(install?.specialType);
 const size = formatGameSize(game.sizeGb);
 ---
 
 <AndroidGameCardLayout logoUrl={game.logoUrl}>
-    <h3 class="truncate text-[16em] font-bold">{game.name}</h3>
-    <div class="mt-[6em] flex flex-wrap items-center gap-x-[14em] text-(--lt-secondary-fg-dim)">
+    <h3 class="line-clamp-2 text-[16em] font-bold">{game.name}</h3>
+    <div
+        class:list={[
+            "mt-[6em] flex flex-wrap items-center text-(--lt-secondary-fg-dim)",
+            { "gap-x-[14em]": kind === "library" },
+        ]}
+    >
         {kind === "library" && (
             <div class="flex items-center gap-[4em]">
                 <Icon name="mdi:harddisk" class="size-[12em]" />
@@ -31,20 +38,39 @@ const size = formatGameSize(game.sizeGb);
             <Icon name="mdi:tag-outline" class="size-[12em]" />
             <span class="text-[12em]">{kind === "installed" ? installed : game.version}</span>
         </div>
+        {kind === "installed" && install?.specialType && (
+            <span class="ml-[8em] inline-flex rounded-[3em] bg-(--lt-primary-fg) px-[6em] py-[2em]">
+                <span class="text-[10em] font-bold text-(--lt-secondary-bg)">{install.specialType}</span>
+            </span>
+        )}
         {kind === "installed" && hasUpdate && (
-            <div class="flex items-center gap-[8em] text-(--lt-primary-fg)">
-                <Icon name="mdi:arrow-right" class="size-[10em]" />
+            <div class="flex items-center text-(--lt-primary-fg)">
+                <Icon name="mdi:arrow-right" class="mx-[8em] size-[10em]" />
                 <span class="text-[12em] font-semibold">{game.version}</span>
             </div>
         )}
     </div>
-    <div slot="actions" class:list={["flex gap-[6em]", { "w-full": kind === "installed" }]}>
+    <div slot="actions" class:list={["flex gap-[6em]", { "w-full flex-wrap": kind === "installed" }]}>
         {kind === "installed" ? (
             <>
-                <AndroidCardAction icon="mdi:play" label={copy.btnPlay} stretch />
-                {hasUpdate && <AndroidCardAction icon="mdi:update" label={copy.btnUpdate} kind="success" stretch />}
-                <AndroidCardAction icon="mdi:key-variant" title={copy.tooltipSwitchSpecialVersion} kind="secondary" />
-                <AndroidCardAction icon="mdi:trash-can-outline" title={copy.tooltipUninstall} kind="secondary" />
+                <div class="flex min-w-0 flex-[9999_0_auto] gap-[6em]">
+                    <AndroidCardAction icon="mdi:play" label={copy.btnPlay} stretch disabled={!canPlay} />
+                    {hasUpdate && <AndroidCardAction icon="mdi:update" label={copy.btnUpdate} kind="success" stretch />}
+                </div>
+                <div class="flex flex-[1_0_70em] gap-[6em]">
+                    <AndroidCardAction
+                        icon="mdi:key-variant"
+                        title={copy.tooltipSwitchSpecialVersion}
+                        kind="secondary"
+                        stretch
+                    />
+                    <AndroidCardAction
+                        icon="mdi:trash-can-outline"
+                        title={copy.tooltipUninstall}
+                        kind="secondary"
+                        stretch
+                    />
+                </div>
             </>
         ) : (
             <AndroidCardAction

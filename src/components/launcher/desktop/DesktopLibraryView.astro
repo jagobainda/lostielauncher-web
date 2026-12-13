@@ -21,6 +21,14 @@ const { copy, games } = Astro.props;
             </div>
         </DesktopScrollArea>
     ) : (
-        <ReplicaEmptyState platform="Desktop" icon="mdi:cloud-off-outline" text={copy.LibraryNoContent} />
+        <ReplicaEmptyState platform="Desktop" icon="mdi:cloud-off-outline" text={copy.LibraryNoContent}>
+            <button
+                type="button"
+                data-replica-demo
+                class="mt-[16em] flex h-[34em] cursor-pointer items-center justify-center rounded-[4em] bg-(--lt-primary-fg) px-[20em] text-(--lt-secondary-fg) hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)"
+            >
+                <span class="text-[13em] font-semibold">{copy.BtnRetry}</span>
+            </button>
+        </ReplicaEmptyState>
     )}
 </div>

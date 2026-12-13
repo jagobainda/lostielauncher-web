@@ -7,32 +7,52 @@ interface Props {
     title?: string;
     kind?: "accent" | "success" | "secondary" | "downloaded";
     stretch?: boolean;
+    disabled?: boolean;
 }
-const { icon, label, title, kind = "accent", stretch = false } = Astro.props;
+const { icon, label, title, kind = "accent", stretch = false, disabled = false } = Astro.props;
+const downloaded = kind === "downloaded";
+const interactive = !disabled && !downloaded;
 ---
 
-<span
+<button
+    type="button"
+    disabled={!interactive}
+    data-replica-demo={interactive ? "" : undefined}
+    aria-label={label ? undefined : title}
     title={title}
     class:list={[
-        "flex h-[32em] shrink-0 items-center justify-center gap-[6em] rounded-[4em]",
-        label ? (stretch ? "min-w-0 flex-1" : "min-w-[110em]") : "w-[32em]",
+        "flex h-[32em] shrink-0 items-center justify-center gap-[6em] rounded-[4em] text-(--lt-secondary-fg)",
+        label
+            ? stretch
+                ? "min-w-max flex-1 px-[10em]"
+                : "min-w-[110em] px-[10em]"
+            : stretch
+              ? "min-w-[32em] flex-1"
+              : "w-[32em]",
         {
             "bg-(--lt-primary-fg)": kind === "accent",
+            "hover:bg-(--lt-primary-fg-hover) active:bg-(--lt-primary-fg-pressed)": kind === "accent" && interactive,
             "bg-(--lt-success)": kind === "success",
-            "bg-(--lt-overlay-muted)": kind === "secondary" || kind === "downloaded",
-            "opacity-60": kind === "downloaded",
+            "hover:opacity-85 active:opacity-70": kind === "success" && interactive,
+            "bg-(--lt-overlay-muted)": kind === "secondary",
+            "hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-light)": kind === "secondary" && interactive,
+            "bg-(--lt-overlay-muted)/60": downloaded,
+            "opacity-50": disabled && !downloaded,
         },
     ]}
 >
-    <Icon
-        name={icon}
-        class:list={[label ? "size-[13em]" : "size-[14em]", { "text-(--lt-success)": kind === "downloaded" }]}
-    />
+    <Icon name={icon} class={label ? "size-[13em]" : "size-[14em]"} />
     {label && (
         <span
-            class:list={["whitespace-nowrap text-[12em]", { "font-semibold": kind === "accent" || kind === "success" }]}
+            class:list={[
+                "text-[12em] whitespace-nowrap",
+                {
+                    "font-semibold": kind === "accent" || kind === "success",
+                    "opacity-60": downloaded,
+                },
+            ]}
         >
             {label}
         </span>
     )}
-</span>
+</button>

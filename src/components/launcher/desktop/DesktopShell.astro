@@ -26,13 +26,16 @@ const nav = [
             </span>
         </div>
         <div class="flex h-full items-center">
-            <span
+            <button
+                type="button"
+                data-replica-demo
                 data-replica-visible-in="home games library"
+                aria-label={copy.TooltipRefresh}
                 title={copy.TooltipRefresh}
                 class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)"
             >
                 <Icon name="lucide:refresh-cw" class="size-[14em]" />
-            </span>
+            </button>
             <div data-replica-visible-in="home" class="flex h-full" hidden>
                 {LAUNCHER_SOCIALS.map(social => (
                     <a
@@ -43,7 +46,17 @@ const nav = [
                         title={social.label}
                         class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)"
                     >
-                        <Icon name={social.icon} class="size-[14em]" />
+                        <span class="relative flex items-center justify-center">
+                            <Icon name={social.icon} class="size-[14em]" />
+                            {social.icon === "simple-icons:twitch" && (
+                                <span
+                                    data-live-indicator
+                                    hidden
+                                    aria-hidden="true"
+                                    class="absolute -top-[3em] -right-[3em] size-[6em] rounded-full bg-(--lt-live-indicator)"
+                                ></span>
+                            )}
+                        </span>
                     </a>
                 ))}
             </div>
@@ -59,12 +72,24 @@ const nav = [
             >
                 <Icon name="simple-icons:github" class="size-[14em]" />
             </a>
-            <span class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)">
+            <button
+                type="button"
+                data-replica-demo
+                aria-label={copy.TooltipMinimize}
+                title={copy.TooltipMinimize}
+                class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)"
+            >
                 <Icon name="lucide:minus" class="size-[12em]" />
-            </span>
-            <span class="hover:bg-(--lt-window-close) flex size-[50em] items-center justify-center">
+            </button>
+            <button
+                type="button"
+                data-replica-demo
+                aria-label={copy.TooltipClose}
+                title={copy.TooltipClose}
+                class="flex size-[50em] items-center justify-center hover:bg-(--lt-window-close)"
+            >
                 <Icon name="lucide:x" class="size-[12em]" />
-            </span>
+            </button>
         </div>
     </div>
     <div class="grid min-h-0 grid-cols-[90em_1fr]">
@@ -78,18 +103,21 @@ const nav = [
                             aria-label={item.label}
                             title={item.label}
                             aria-current={item.view === "library" ? "page" : undefined}
-                            class="relative aria-[current=page]:bg-(--lt-overlay-subtle) aria-[current=page]:text-(--lt-primary-fg) aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-0 aria-[current=page]:before:left-0 aria-[current=page]:before:w-[3em] aria-[current=page]:before:bg-(--lt-primary-fg) flex size-[60em] cursor-pointer items-center justify-center text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light)"
+                            class="relative flex size-[60em] cursor-pointer items-center justify-center text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light) aria-[current=page]:bg-(--lt-overlay-subtle) aria-[current=page]:text-(--lt-primary-fg) aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-0 aria-[current=page]:before:left-0 aria-[current=page]:before:w-[3em] aria-[current=page]:before:bg-(--lt-primary-fg) aria-[current=page]:hover:bg-(--lt-overlay-subtle)"
                         >
                             <Icon name={item.icon} class="size-[22em]" />
                         </button>
                     ))}
                     {index === 0 && (
-                        <span
+                        <button
+                            type="button"
+                            data-replica-demo
+                            aria-label={copy.TooltipOpenSavedGames}
                             title={copy.TooltipOpenSavedGames}
-                            class="flex size-[60em] items-center justify-center text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light)"
+                            class="flex size-[60em] cursor-pointer items-center justify-center text-(--lt-secondary-fg-dim) hover:bg-(--lt-overlay-light)"
                         >
                             <Icon name="lucide:save" class="size-[22em]" />
-                        </span>
+                        </button>
                     )}
                 </div>
             ))}

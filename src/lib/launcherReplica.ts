@@ -1,16 +1,17 @@
-// Palettes copied from the launcher themes (desktop Themes/*.xaml, Android ui/theme/Palettes.kt): both apps share them
+import type { LauncherPlatform } from "./downloads.ts";
+import { localeHref, type Locale } from "./i18n.ts";
+
 export interface LauncherTheme {
     name: string;
     primaryBg: string;
     secondaryBg: string;
     tertiaryBg: string;
     primaryFg: string;
-    primaryFgHover: string;
+    primaryFgHover: string | Record<LauncherPlatform, string>;
     primaryFgPressed: string;
     secondaryFg: string;
     secondaryFgDim: string;
     success: string;
-    // Light themes darken their overlays instead of lightening them
     overlay: "#ffffff" | "#000000";
 }
 
@@ -99,7 +100,7 @@ export const LAUNCHER_THEMES: LauncherTheme[] = [
         secondaryBg: "#e8a772",
         tertiaryBg: "#ffefd3",
         primaryFg: "#3ecfcf",
-        primaryFgHover: "#343434",
+        primaryFgHover: { Desktop: "#33b0b0", Android: "#343434" },
         primaryFgPressed: "#f5e653",
         secondaryFg: "#343434",
         secondaryFgDim: "#88343434",
@@ -155,28 +156,50 @@ export const LAUNCHER_SOCIALS = [
     { icon: "simple-icons:x", label: "Twitter / X", href: "https://x.com/Eric_Lostie" },
 ];
 
-// XAML and Compose write alpha first (#AARRGGBB); CSS expects it last
+export interface LauncherLanguage {
+    label: string;
+    locale: Locale | null;
+}
+
+export const LAUNCHER_LANGUAGES: readonly LauncherLanguage[] = [
+    { label: "Español", locale: "es" },
+    { label: "English", locale: "en" },
+    { label: "Català", locale: null },
+    { label: "Euskera", locale: null },
+    { label: "Galego", locale: null },
+    { label: "Português", locale: "pt" },
+    { label: "Valencià", locale: null },
+    { label: "Français", locale: "fr" },
+];
+
+export const launcherLanguageHref = (language: LauncherLanguage): string | null =>
+    language.locale ? localeHref(language.locale) : null;
+
 const cssColor = (hex: string): string => (hex.length === 9 ? `#${hex.slice(3)}${hex.slice(1, 3)}` : hex);
 
 const OVERLAY_ALPHAS = { subtle: "1a", light: "22", muted: "33", medium: "55", strong: "88" };
 
-// Fixed colours both apps hard-code outside their themes (Android ui/theme/Tokens.kt)
 const FIXED_COLORS = {
     "notification-info": "#4caf50",
     "notification-warning": "#ffc107",
     "notification-exclamation": "#f44336",
     "window-close": "#e81123",
+    "live-indicator": "#eb0400",
     "popup-shadow": "#0000004d",
+    "dialog-scrim": "#00000099",
 };
 
-export const themeStyle = (theme: LauncherTheme): string =>
+const resolvePrimaryFgHover = (theme: LauncherTheme, platform: LauncherPlatform): string =>
+    typeof theme.primaryFgHover === "string" ? theme.primaryFgHover : theme.primaryFgHover[platform];
+
+export const themeStyle = (theme: LauncherTheme, platform: LauncherPlatform): string =>
     [
         ...[
             ["primary-bg", theme.primaryBg],
             ["secondary-bg", theme.secondaryBg],
             ["tertiary-bg", theme.tertiaryBg],
             ["primary-fg", theme.primaryFg],
-            ["primary-fg-hover", theme.primaryFgHover],
+            ["primary-fg-hover", resolvePrimaryFgHover(theme, platform)],
             ["primary-fg-pressed", theme.primaryFgPressed],
             ["secondary-fg", theme.secondaryFg],
             ["secondary-fg-dim", theme.secondaryFgDim],
@@ -190,6 +213,29 @@ export const themeStyle = (theme: LauncherTheme): string =>
 
 export const formatGameSize = (sizeGb: number): string =>
     sizeGb >= 1 ? `${Number(sizeGb.toFixed(1))} GB` : `${Math.round(sizeGb * 1024)} MB`;
+
+export const formatPlaytime = (minutes: number): string => {
+    if (!Number.isFinite(minutes)) return "";
+    const total = Math.trunc(minutes);
+    if (total <= 0) return "";
+    if (total < 60) return `${total} min`;
+    const hours = Math.trunc(total / 60);
+    const remaining = total % 60;
+    return remaining > 0 ? `${hours} h ${remaining} min` : `${hours} h`;
+};
+
+export type NotificationKind = "info" | "warning" | "exclamation";
+
+export const notificationKind = (type: string | null | undefined): NotificationKind => {
+    switch (type?.toLowerCase()) {
+        case "warning":
+            return "warning";
+        case "exclamation":
+            return "exclamation";
+        default:
+            return "info";
+    }
+};
 
 export const formatFeedDate = (date: string, locale: string, year = false): string => {
     const value = new Date(date);

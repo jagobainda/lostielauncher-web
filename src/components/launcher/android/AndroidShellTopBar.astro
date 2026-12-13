@@ -26,9 +26,18 @@ const { copy } = Astro.props;
                 title={link.label}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)"
+                class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-medium)"
             >
-                <Icon name={link.icon} class="size-[14em]" />
+                <span class="relative inline-flex">
+                    <Icon name={link.icon} class="size-[14em]" />
+                    {link.label === "Twitch" && (
+                        <span
+                            hidden
+                            aria-hidden="true"
+                            class="absolute -top-[3em] -right-[3em] size-[6em] rounded-full bg-(--lt-live-indicator)"
+                        ></span>
+                    )}
+                </span>
             </a>
         ))}
     </div>
@@ -40,7 +49,7 @@ const { copy } = Astro.props;
         title="GitHub"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium)"
+        class="flex size-[50em] items-center justify-center hover:bg-(--lt-overlay-medium) active:bg-(--lt-overlay-medium)"
     >
         <Icon name="simple-icons:github" class="size-[14em]" />
     </a>

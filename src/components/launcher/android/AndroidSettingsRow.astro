@@ -5,15 +5,25 @@ interface Props {
     icon: string;
     label: string;
     divider?: boolean;
+    demoSwitch?: boolean;
 }
-const { icon, label, divider = false } = Astro.props;
+const { icon, label, divider = false, demoSwitch = false } = Astro.props;
+const Row = demoSwitch ? "button" : "div";
 ---
 
 {divider && <div class="mx-[16em] h-[1em] bg-(--lt-overlay-light)"></div>}
-<div class="flex items-center px-[16em] py-[14em]">
+<Row
+    type={demoSwitch ? "button" : undefined}
+    role={demoSwitch ? "switch" : undefined}
+    aria-checked={demoSwitch ? "false" : undefined}
+    data-replica-demo={demoSwitch ? "" : undefined}
+    class:list={["flex items-center px-[16em] py-[14em]", { "w-full text-left": demoSwitch }]}
+>
     <Icon name={icon} class="mr-[10em] size-[16em] shrink-0 text-(--lt-secondary-fg-dim)" />
-    <div class="min-w-0 flex-1">
-        <span class="text-[13em]">{label}</span>
+    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-[8em]">
+        <div class="min-w-0 flex-1">
+            <span class="text-[13em]">{label}</span>
+        </div>
+        <slot />
     </div>
-    <slot />
-</div>
+</Row>

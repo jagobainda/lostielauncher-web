@@ -14,7 +14,7 @@ Content Collections + Zod · `@astrojs/node` · `@astrojs/sitemap` · Prettier.
 
 ## Getting started
 
-Requirements: Node.js 22 (the version CI uses) and npm.
+Requirements: Node.js 26 (the version CI uses) and npm.
 
 ```bash
 npm install
